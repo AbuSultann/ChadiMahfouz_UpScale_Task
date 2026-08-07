@@ -423,6 +423,7 @@ class _Toolbar extends StatelessWidget {
     final filter = DropdownButtonFormField<String>(
       key: ValueKey(state.status),
       initialValue: state.status?.apiValue ?? 'All',
+      isExpanded: true,
       decoration: const InputDecoration(
         labelText: 'Status',
         prefixIcon: Icon(Icons.filter_list),

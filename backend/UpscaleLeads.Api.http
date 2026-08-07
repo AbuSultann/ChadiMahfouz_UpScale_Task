@@ -1,6 +1,23 @@
-@UpscaleLeads.Api_HostAddress = http://localhost:5140
+@UpscaleLeadsApi = http://localhost:5168
 
-GET {{UpscaleLeads.Api_HostAddress}}/weatherforecast/
+GET {{UpscaleLeadsApi}}/api/leads
 Accept: application/json
 
 ###
+
+GET {{UpscaleLeadsApi}}/api/leads?search=cedar&status=Qualified
+Accept: application/json
+
+###
+
+POST {{UpscaleLeadsApi}}/api/leads
+Content-Type: application/json
+
+{
+  "name": "Avery Stone",
+  "company": "Summit Labs",
+  "email": "avery.stone@example.com",
+  "phone": "+1 202 555 0142",
+  "status": "New",
+  "lastContactDate": "2026-08-07"
+}

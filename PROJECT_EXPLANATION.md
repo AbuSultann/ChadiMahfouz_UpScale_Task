@@ -98,4 +98,4 @@ Both platforms start from the same `main.dart`, providers, screens, models, and 
 
 ## 20. Improvements With More Time
 
-I would first add authentication, role checks, pagination, sorting, and an audit trail for a multi-user environment. Next I would add production HTTPS/CORS configuration, CI, release signing, accessibility/device-matrix tests, and deployment monitoring. Those changes are useful at production scale but were deliberately excluded from the focused three-day assessment.
+I would first add authentication, role checks, pagination, sorting, and an audit trail for a multi-user environment. Next I would add production HTTPS/CORS configuration. Those changes are useful at production scale but were deliberately excluded from the focused three-day assessment.

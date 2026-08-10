@@ -52,25 +52,24 @@ class _LeadsScreenState extends ConsumerState<LeadsScreen> {
       body: LayoutBuilder(
         builder: (context, constraints) {
           final isDesktop = constraints.maxWidth >= 860;
+          if (!isDesktop) {
+            return _buildMobileBody(state);
+          }
+
           return Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 1320),
               child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  isDesktop ? 28 : 16,
-                  isDesktop ? 24 : 16,
-                  isDesktop ? 28 : 16,
-                  0,
-                ),
+                padding: const EdgeInsets.fromLTRB(28, 24, 28, 0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _PageHeader(isDesktop: isDesktop, onAdd: () => _openForm()),
+                    _PageHeader(isDesktop: true, onAdd: () => _openForm()),
                     const SizedBox(height: 16),
                     _Metrics(leads: state.leads),
                     const SizedBox(height: 16),
                     _Toolbar(
-                      isDesktop: isDesktop,
+                      isDesktop: true,
                       searchController: _searchController,
                       state: state,
                       onSearchChanged: _onSearchChanged,
@@ -93,7 +92,7 @@ class _LeadsScreenState extends ConsumerState<LeadsScreen> {
                       ),
                     ],
                     const SizedBox(height: 14),
-                    Expanded(child: _buildContent(state, isDesktop)),
+                    Expanded(child: _buildContent(state, true)),
                   ],
                 ),
               ),
@@ -109,6 +108,86 @@ class _LeadsScreenState extends ConsumerState<LeadsScreen> {
             )
           : null,
     );
+  }
+
+  Widget _buildMobileBody(LeadsState state) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1320),
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              sliver: SliverList(
+                delegate: SliverChildListDelegate.fixed([
+                  _PageHeader(isDesktop: false, onAdd: () => _openForm()),
+                  const SizedBox(height: 16),
+                  _Metrics(leads: state.leads),
+                  const SizedBox(height: 16),
+                  _Toolbar(
+                    isDesktop: false,
+                    searchController: _searchController,
+                    state: state,
+                    onSearchChanged: _onSearchChanged,
+                    onStatusChanged: (status) => ref
+                        .read(leadsControllerProvider.notifier)
+                        .updateStatus(status),
+                    onClear: _clearFilters,
+                  ),
+                  if (state.isLoading) ...[
+                    const SizedBox(height: 10),
+                    const LinearProgressIndicator(minHeight: 2),
+                  ],
+                  if (state.errorMessage != null && state.leads.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    _InlineError(
+                      message: state.errorMessage!,
+                      onRetry: () =>
+                          ref.read(leadsControllerProvider.notifier).load(),
+                    ),
+                  ],
+                ]),
+              ),
+            ),
+            ..._buildMobileContent(state),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildMobileContent(LeadsState state) {
+    if (state.leads.isEmpty) {
+      return [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 96),
+          sliver: SliverFillRemaining(
+            hasScrollBody: false,
+            child: _buildContent(state, false),
+          ),
+        ),
+      ];
+    }
+
+    return [
+      SliverPadding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 96),
+        sliver: SliverList(
+          delegate: SliverChildBuilderDelegate((context, index) {
+            if (index.isOdd) {
+              return const SizedBox(height: 12);
+            }
+
+            final lead = state.leads[index ~/ 2];
+            return LeadCard(
+              lead: lead,
+              onEdit: () => _openForm(lead),
+              onDelete: () => _confirmDelete(lead),
+            );
+          }, childCount: state.leads.length * 2 - 1),
+        ),
+      ),
+    ];
   }
 
   Widget _buildContent(LeadsState state, bool isDesktop) {
